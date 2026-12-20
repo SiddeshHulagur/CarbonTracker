@@ -13,7 +13,12 @@ const Goals = () => {
       const res = await axios.get('/api/goals');
       setGoals(res.data.goals || {});
     } catch (e) {
-      setError('Failed to load goals');
+      try {
+        setGoals(JSON.parse(localStorage.getItem('carbon-goals') || '{"dailyTarget":8,"monthlyTarget":240}'));
+      } catch {
+        setGoals({ dailyTarget: 8, monthlyTarget: 240 });
+      }
+      setError(null);
     } finally {
       setLoading(false);
     }
@@ -35,7 +40,9 @@ const Goals = () => {
       });
       setMsg('Goals updated');
     } catch (e2) {
-      setError(e2.response?.data?.error || 'Failed to save');
+      localStorage.setItem('carbon-goals', JSON.stringify(goals));
+      setMsg('Goals saved locally');
+      setError(null);
     } finally {
       setSaving(false);
     }

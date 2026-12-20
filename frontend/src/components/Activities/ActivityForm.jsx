@@ -58,7 +58,26 @@ const ActivityForm = () => {
         navigate('/dashboard');
       }, 2000);
     } catch (error) {
-      setError(error.response?.data?.error || 'Failed to log activity');
+      const estimatedCo2 =
+        (formData.transport.carKm || 0) * 0.21 +
+        (formData.electricity.kwhUsed || 0) * 0.4 +
+        (formData.food.meat || 0) * 2 +
+        (formData.food.dairy || 0) * 1.2 +
+        (formData.food.processed || 0) * 0.7;
+      try {
+        const saved = JSON.parse(localStorage.getItem('carbon-activities') || '[]');
+        saved.push({ ...formData, totalCO2: Number(estimatedCo2.toFixed(2)), date: new Date().toISOString() });
+        localStorage.setItem('carbon-activities', JSON.stringify(saved));
+        setSuccess(`Activity saved locally! Estimated CO2 impact: ${estimatedCo2.toFixed(2)} kg`);
+        setFormData({
+          transport: { carKm: '', bikeKm: '', busKm: '', walkKm: '' },
+          electricity: { kwhUsed: '' },
+          food: { meat: '', dairy: '', vegetables: '', processed: '' }
+        });
+        setTimeout(() => navigate('/dashboard'), 2000);
+      } catch {
+        setError(error.response?.data?.error || 'Failed to log activity');
+      }
     } finally {
       setLoading(false);
     }
