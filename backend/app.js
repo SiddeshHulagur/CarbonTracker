@@ -4,14 +4,12 @@ import cors from 'cors';
 import dotenv from 'dotenv';
 import path from 'path';
 import helmet from 'helmet';
-import rateLimit from 'express-rate-limit';
 import swaggerUi from 'swagger-ui-express';
 import fs from 'fs';
 import yaml from 'js-yaml';
 import { fileURLToPath } from 'url';
 
 // Routes
-import authRoutes from './server/routes/auth.js';
 import activityRoutes from './server/routes/activities.js';
 import dashboardRoutes from './server/routes/dashboard.js';
 import leaderboardRoutes from './server/routes/leaderboard.js';
@@ -39,19 +37,6 @@ app.use(
 // In dev, CRA proxy sets X-Forwarded-For; trust proxy avoids rate-limit validation error
 if (process.env.NODE_ENV !== 'test') {
   app.set('trust proxy', 1);
-}
-
-// Rate limiting for auth endpoints
-const authLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  max: 100,
-  standardHeaders: true,
-  legacyHeaders: false
-});
-app.use('/api/auth', authLimiter);
-
-if (!process.env.JWT_SECRET) {
-  console.warn('WARNING: Using fallback JWT secret. Set JWT_SECRET in environment for production.');
 }
 
 // Only attempt DB connection outside of test environment
@@ -87,7 +72,6 @@ let openapiDoc = null;
 })();
 
 // Mount routes
-app.use('/api/auth', authRoutes);
 app.use('/api/activities', activityRoutes);
 app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/leaderboard', leaderboardRoutes);
